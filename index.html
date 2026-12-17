@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Human Anatomy Explorer — Interactive Student Atlas</title>
+
+  <!-- Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Modular Stylesheets -->
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Studio Header -->
+    <header class="app-header">
+      <div class="brand-group">
+        <div class="brand-logo" aria-hidden="true">3D</div>
+        <div class="brand-title">
+          <h1>Human Anatomy Explorer</h1>
+          <span>Interactive 3D Student Atlas &amp; Quiz</span>
+        </div>
+      </div>
+
+      <div class="header-mode-switch" role="tablist" aria-label="Learning Mode">
+        <button type="button" id="mode-study-btn" class="btn btn-pill active" role="tab" aria-selected="true">
+          Study Atlas
+        </button>
+        <button type="button" id="mode-quiz-btn" class="btn btn-pill" role="tab" aria-selected="false">
+          Student Quiz
+        </button>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="mobile-layers-btn" class="btn btn-sm mobile-only">Layers</button>
+        <button type="button" id="mobile-info-btn" class="btn btn-sm mobile-only">Info</button>
+        <button type="button" id="toggle-labels-btn" class="btn btn-pill btn-sm" title="Toggle 3D callout pins (L)">
+          Labels
+        </button>
+        <button type="button" id="toggle-rotate-btn" class="btn btn-pill btn-sm" title="Auto-rotate model">
+          Auto-Rotate
+        </button>
+        <button type="button" id="toggle-anim-btn" class="btn btn-pill btn-sm active" title="Toggle heartbeat & breathing (Space)">
+          Pulse: ON
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 3-Column Workspace -->
+    <main class="workspace">
+      <!-- Left Sidebar: Search, System Layers & Dissection Controls -->
+      <aside class="panel panel-left" id="panel-left" aria-label="Anatomical Systems Controls">
+        <div class="panel-scroll">
+          <!-- Search Directory -->
+          <section class="section-block">
+            <div class="section-header">
+              <span class="section-title">Find Structure</span>
+            </div>
+            <div class="search-box">
+              <span class="search-icon" aria-hidden="true">&#128269;</span>
+              <input
+                type="search"
+                id="organ-search"
+                class="search-input"
+                placeholder="Search heart, femur, liver, brain..."
+                autocomplete="off"
+              />
+            </div>
+            <div id="search-results" class="search-results hidden"></div>
+          </section>
+
+          <!-- Exploded / Dissection View -->
+          <section class="section-block">
+            <div class="section-header">
+              <span class="section-title">Dissection / Exploded View</span>
+              <span id="explode-value" style="font-size:11px; color:var(--accent-primary); font-weight:600;">0%</span>
+            </div>
+            <div class="system-card">
+              <div class="range-row">
+                <span>Compact</span>
+                <input
+                  type="range"
+                  id="explode-slider"
+                  class="range-input"
+                  min="0"
+                  max="1"
+                  step="0.01"
+                  value="0"
+                  aria-label="Exploded view separation"
+                />
+                <span>Expanded</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Quick Study Presets -->
+          <section class="section-block">
+            <div class="section-header">
+              <span class="section-title">Quick Study Views</span>
+            </div>
+            <div class="preset-grid">
+              <button type="button" id="preset-organs" class="btn btn-sm">Internal Organs</button>
+              <button type="button" id="preset-skeleton" class="btn btn-sm">Skeleton Only</button>
+              <button type="button" id="preset-muscles" class="btn btn-sm">Muscles &amp; Bones</button>
+              <button type="button" id="preset-reset" class="btn btn-sm">Reset Default</button>
+            </div>
+          </section>
+
+          <!-- Anatomical System Toggles -->
+          <section class="section-block">
+            <div class="section-header">
+              <span class="section-title">Anatomical Systems</span>
+            </div>
+            <div id="system-list" class="system-list"></div>
+          </section>
+        </div>
+      </aside>
+
+      <!-- Center Interactive 3D Viewport -->
+      <section class="viewport-container" aria-label="Interactive 3D Human Body Viewport">
+        <canvas id="anatomy-canvas"></canvas>
+
+        <!-- 3D Projected Callout Labels -->
+        <div id="labels-layer" class="labels-layer hidden"></div>
+
+        <!-- Hover Tooltip -->
+        <div id="hover-tooltip" class="hover-tooltip" role="tooltip"></div>
+
+        <!-- Camera Angle Presets -->
+        <div class="viewport-top-bar" role="toolbar" aria-label="Camera Presets">
+          <button type="button" class="btn btn-ghost btn-sm" data-camera="front">Front</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-camera="back">Back</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-camera="left">Left</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-camera="right">Right</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-camera="head">Head</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-camera="torso">Torso</button>
+        </div>
+
+        <div class="viewport-hint">
+          Drag to rotate • Scroll to zoom • Right-drag to pan • Click any organ to inspect
+        </div>
+      </section>
+
+      <!-- Right Panel: Student Study Inspector / Quiz -->
+      <aside class="panel panel-right" id="panel-right" aria-label="Student Study & Quiz Panel">
+        <div class="panel-scroll">
+          <div id="study-panel" class="section-block"></div>
+          <div id="quiz-panel" class="section-block hidden"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Three.js Core & OrbitControls (UMD for zero-build local & HTTP compatibility) -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <!-- Structured Educational Dataset -->
+  <script src="js/data/anatomyData.js"></script>
+
+  <!-- 3D Scene & Anatomical System Modules -->
+  <script src="js/scene/sceneManager.js"></script>
+  <script src="js/scene/bodyShell.js"></script>
+  <script src="js/scene/skeletalSystem.js"></script>
+  <script src="js/scene/muscularSystem.js"></script>
+  <script src="js/scene/nervousSystem.js"></script>
+  <script src="js/scene/circulatorySystem.js"></script>
+  <script src="js/scene/respiratorySystem.js"></script>
+  <script src="js/scene/digestiveSystem.js"></script>
+  <script src="js/scene/urinarySystem.js"></script>
+
+  <!-- UI Controllers -->
+  <script src="js/ui/sidebarController.js"></script>
+  <script src="js/ui/inspectorController.js"></script>
+  <script src="js/ui/labelsController.js"></script>
+  <script src="js/ui/quizController.js"></script>
+
+  <!-- Application Bootstrap -->
+  <script src="js/app.js"></script>
+</body>
+</html>

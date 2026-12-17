@@ -1,0 +1,59 @@
+/* ==========================================================================
+   Design Tokens & Theme Variables
+   3D Human Anatomy Explorer
+   ========================================================================== */
+
+:root {
+  /* Surface & Background Palette (Clinical Dark Studio) */
+  --bg-app: #0b1120;
+  --bg-panel: rgba(15, 23, 42, 0.88);
+  --bg-panel-solid: #0f172a;
+  --bg-card: rgba(30, 41, 59, 0.72);
+  --bg-card-hover: rgba(51, 65, 85, 0.78);
+  --bg-input: rgba(15, 23, 42, 0.95);
+
+  /* Borders */
+  --border-subtle: rgba(148, 163, 184, 0.16);
+  --border-strong: rgba(148, 163, 184, 0.32);
+  --border-accent: rgba(56, 189, 248, 0.55);
+
+  /* Typography Colors */
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+
+  /* Brand & Status Accents */
+  --accent-primary: #38bdf8;
+  --accent-primary-hover: #0ea5e9;
+  --accent-secondary: #818cf8;
+  --status-success: #34d399;
+  --status-warning: #fbbf24;
+  --status-danger: #f87171;
+
+  /* Anatomical System Colors */
+  --sys-shell: #94a3b8;
+  --sys-skeletal: #e2dcc8;
+  --sys-muscular: #dc5c5c;
+  --sys-nervous: #facc15;
+  --sys-circulatory: #ef4444;
+  --sys-respiratory: #60a5fa;
+  --sys-digestive: #fb923c;
+  --sys-urinary: #c084fc;
+
+  /* Radii & Elevation */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 9999px;
+  --shadow-panel: 0 12px 32px rgba(2, 6, 23, 0.55);
+  --shadow-card: 0 4px 14px rgba(2, 6, 23, 0.35);
+
+  /* Layout Dimensions */
+  --header-height: 58px;
+  --sidebar-width: 300px;
+  --inspector-width: 340px;
+
+  /* Typography */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+}
