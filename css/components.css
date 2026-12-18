@@ -68,10 +68,74 @@
   display: none;
 }
 
+.desktop-only {
+  display: inline-flex;
+}
+
 @media (max-width: 880px) {
   .mobile-only {
     display: inline-flex;
   }
+
+  .desktop-only {
+    display: none !important;
+  }
+
+  /* Larger touch-friendly sliders & tap targets on mobile */
+  .range-input {
+    height: 6px;
+  }
+
+  .range-input::-webkit-slider-thumb {
+    width: 20px;
+    height: 20px;
+  }
+
+  .btn,
+  .quiz-option-btn,
+  .search-result-item {
+    min-height: 40px;
+  }
+
+  .hover-tooltip {
+    display: none;
+  }
+}
+
+/* Mobile Bottom Dock Buttons */
+.dock-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 46px;
+  padding: 5px 2px;
+  border-radius: 11px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dock-btn .dock-icon {
+  font-size: 15px;
+  line-height: 1;
+}
+
+.dock-btn.active {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: rgba(56, 189, 248, 0.45);
+  color: var(--accent-primary);
+}
+
+.dock-btn:active {
+  transform: scale(0.95);
 }
 
 /* Section Headers */

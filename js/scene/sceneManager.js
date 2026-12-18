@@ -49,9 +49,11 @@
 
       const width = this.canvas.clientWidth || window.innerWidth;
       const height = this.canvas.clientHeight || window.innerHeight;
+      const aspect = width / height;
 
-      this.camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
-      this.camera.position.set(0, 1.85, 7.2);
+      this.camera = new THREE.PerspectiveCamera(40, aspect, 0.1, 100);
+      const startZ = aspect < 0.75 ? 9.6 : aspect < 1.0 ? 8.4 : 7.2;
+      this.camera.position.set(0, 1.75, startZ);
 
       this.renderer = new THREE.WebGLRenderer({
         canvas: this.canvas,
@@ -248,13 +250,16 @@
     }
 
     setCameraPreset(presetName) {
+      const aspect = this.camera.aspect || 1;
+      const distScale = aspect < 0.75 ? 1.32 : aspect < 1.0 ? 1.15 : 1.0;
+
       const presets = {
-        front: { pos: [0, 1.85, 7.2], target: [0, 1.35, 0] },
-        back: { pos: [0, 1.85, -7.2], target: [0, 1.35, 0] },
-        left: { pos: [6.8, 1.75, 0.2], target: [0, 1.35, 0] },
-        right: { pos: [-6.8, 1.75, 0.2], target: [0, 1.35, 0] },
-        head: { pos: [0.3, 3.25, 2.3], target: [0, 3.12, 0] },
-        torso: { pos: [0.25, 1.85, 3.2], target: [0, 1.65, 0] }
+        front: { pos: [0, 1.85, 7.2 * distScale], target: [0, 1.35, 0] },
+        back: { pos: [0, 1.85, -7.2 * distScale], target: [0, 1.35, 0] },
+        left: { pos: [6.8 * distScale, 1.75, 0.2], target: [0, 1.35, 0] },
+        right: { pos: [-6.8 * distScale, 1.75, 0.2], target: [0, 1.35, 0] },
+        head: { pos: [0.3, 3.25, 2.3 * distScale], target: [0, 3.12, 0] },
+        torso: { pos: [0.25, 1.85, 3.2 * distScale], target: [0, 1.65, 0] }
       };
       const p = presets[presetName] || presets.front;
       this.animateCameraTo(new THREE.Vector3(...p.pos), new THREE.Vector3(...p.target));
@@ -302,12 +307,17 @@
 
     _initEvents() {
       window.addEventListener('resize', () => this._handleResize());
+      window.addEventListener('orientationchange', () => {
+        this._handleResize();
+        setTimeout(() => this._handleResize(), 200);
+      });
 
       this.canvas.addEventListener('pointerdown', (e) => {
-        this.pointerDownPos = { x: e.clientX, y: e.clientY };
+        this.pointerDownPos = { x: e.clientX, y: e.clientY, type: e.pointerType };
       });
 
       this.canvas.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch') return;
         this._updatePointer(e);
         const hit = this._pickOrgan();
         const nextHover = hit ? hit.object.userData.organId : null;
@@ -327,8 +337,9 @@
       this.canvas.addEventListener('pointerup', (e) => {
         const dx = e.clientX - this.pointerDownPos.x;
         const dy = e.clientY - this.pointerDownPos.y;
-        // Treat as click only if pointer barely moved (not orbit drag)
-        if (Math.hypot(dx, dy) < 6) {
+        const tapThreshold = e.pointerType === 'touch' ? 14 : 6;
+        // Treat as click/tap only if pointer barely moved (not orbit drag)
+        if (Math.hypot(dx, dy) < tapThreshold) {
           this._updatePointer(e);
           const hit = this._pickOrgan();
           const clickedOrganId = hit ? hit.object.userData.organId : null;

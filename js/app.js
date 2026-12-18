@@ -95,7 +95,37 @@
       });
     });
 
-    // 3. Initialize UI Controllers
+    // 3. Initialize UI Controllers & Mobile Sheet Helpers
+    const panelLeftEl = document.getElementById('panel-left');
+    const panelRightEl = document.getElementById('panel-right');
+    const sheetBackdropEl = document.getElementById('sheet-backdrop');
+    const mobileLayersBtn = document.getElementById('mobile-layers-btn');
+    const mobileInfoBtn = document.getElementById('mobile-info-btn');
+    const mobileInfoLabel = document.getElementById('mobile-info-label');
+    const mobileRightSheetTitle = document.getElementById('mobile-right-sheet-title');
+
+    function closeMobileSheets() {
+      panelLeftEl.classList.remove('open');
+      panelRightEl.classList.remove('open');
+      if (sheetBackdropEl) sheetBackdropEl.classList.remove('visible');
+      if (mobileLayersBtn) mobileLayersBtn.classList.remove('active');
+      if (mobileInfoBtn) mobileInfoBtn.classList.remove('active');
+    }
+
+    function openMobileSheet(which) {
+      if (window.innerWidth > 880) return;
+      const isLeft = which === 'left';
+      const targetPanel = isLeft ? panelLeftEl : panelRightEl;
+      const alreadyOpen = targetPanel.classList.contains('open');
+      closeMobileSheets();
+      if (!alreadyOpen) {
+        targetPanel.classList.add('open');
+        if (sheetBackdropEl) sheetBackdropEl.classList.add('visible');
+        if (isLeft && mobileLayersBtn) mobileLayersBtn.classList.add('active');
+        if (!isLeft && mobileInfoBtn) mobileInfoBtn.classList.add('active');
+      }
+    }
+
     function selectAndInspectOrgan(organId) {
       const organ = global.AnatomyData.getOrganById(organId);
       if (organ && sidebarController) {
@@ -104,9 +134,12 @@
       sceneManager.selectOrgan(organId, true);
       inspectorController.renderOrgan(organId);
 
-      // On mobile screens, open inspector drawer automatically
+      // On mobile screens, close Layers sheet and slide up the Study bottom sheet
       if (window.innerWidth <= 880) {
-        document.getElementById('panel-right').classList.add('open');
+        closeMobileSheets();
+        panelRightEl.classList.add('open');
+        if (sheetBackdropEl) sheetBackdropEl.classList.add('visible');
+        if (mobileInfoBtn) mobileInfoBtn.classList.add('active');
       }
     }
 
@@ -125,6 +158,32 @@
     quizController = new global.QuizController(sceneManager, sidebarController);
 
     // 4. Mode Switching (Study Atlas vs. Student Quiz)
+    const labelsBtn = document.getElementById('toggle-labels-btn');
+    const mobileLabelsBtn = document.getElementById('mobile-labels-btn');
+    const rotateBtn = document.getElementById('toggle-rotate-btn');
+    const mobileRotateBtn = document.getElementById('mobile-rotate-btn');
+    const animBtn = document.getElementById('toggle-anim-btn');
+    const mobilePulseBtn = document.getElementById('mobile-pulse-btn');
+
+    function setLabelsState(enabled) {
+      labelsController.setEnabled(enabled);
+      labelsBtn.classList.toggle('active', enabled);
+      if (mobileLabelsBtn) mobileLabelsBtn.classList.toggle('active', enabled);
+    }
+
+    function setRotateState(enabled) {
+      sceneManager.isAutoRotating = enabled;
+      rotateBtn.classList.toggle('active', enabled);
+      if (mobileRotateBtn) mobileRotateBtn.classList.toggle('active', enabled);
+    }
+
+    function setPulseState(enabled) {
+      sceneManager.isAnimatingPhysiology = enabled;
+      animBtn.classList.toggle('active', enabled);
+      animBtn.textContent = enabled ? 'Pulse: ON' : 'Pulse: OFF';
+      if (mobilePulseBtn) mobilePulseBtn.classList.toggle('active', enabled);
+    }
+
     function setMode(nextMode) {
       mode = nextMode;
       const isQuiz = nextMode === 'quiz';
@@ -135,11 +194,19 @@
       studyPanelEl.classList.toggle('hidden', isQuiz);
       quizPanelEl.classList.toggle('hidden', !isQuiz);
 
+      if (mobileInfoLabel) mobileInfoLabel.textContent = isQuiz ? 'Quiz' : 'Study';
+      if (mobileRightSheetTitle) mobileRightSheetTitle.textContent = isQuiz ? 'Student Quiz' : 'Structure Study Guide';
+
       if (isQuiz) {
         // Turn off floating labels during quiz so students actually identify parts
-        labelsController.setEnabled(false);
-        document.getElementById('toggle-labels-btn').classList.remove('active');
+        setLabelsState(false);
         quizController.start();
+        if (window.innerWidth <= 880) {
+          closeMobileSheets();
+          panelRightEl.classList.add('open');
+          if (sheetBackdropEl) sheetBackdropEl.classList.add('visible');
+          if (mobileInfoBtn) mobileInfoBtn.classList.add('active');
+        }
       } else {
         quizController.stop();
       }
@@ -155,36 +222,46 @@
       });
     });
 
-    const labelsBtn = document.getElementById('toggle-labels-btn');
-    labelsBtn.addEventListener('click', () => {
-      const next = !labelsController.enabled;
-      labelsController.setEnabled(next);
-      labelsBtn.classList.toggle('active', next);
+    labelsBtn.addEventListener('click', () => setLabelsState(!labelsController.enabled));
+    if (mobileLabelsBtn) {
+      mobileLabelsBtn.addEventListener('click', () => setLabelsState(!labelsController.enabled));
+    }
+
+    rotateBtn.addEventListener('click', () => setRotateState(!sceneManager.isAutoRotating));
+    if (mobileRotateBtn) {
+      mobileRotateBtn.addEventListener('click', () => setRotateState(!sceneManager.isAutoRotating));
+    }
+
+    animBtn.addEventListener('click', () => setPulseState(!sceneManager.isAnimatingPhysiology));
+    if (mobilePulseBtn) {
+      mobilePulseBtn.addEventListener('click', () => setPulseState(!sceneManager.isAnimatingPhysiology));
+    }
+
+    // Mobile bottom-sheet controls
+    if (mobileLayersBtn) {
+      mobileLayersBtn.addEventListener('click', () => openMobileSheet('left'));
+    }
+    if (mobileInfoBtn) {
+      mobileInfoBtn.addEventListener('click', () => openMobileSheet('right'));
+    }
+    if (sheetBackdropEl) {
+      sheetBackdropEl.addEventListener('click', closeMobileSheets);
+    }
+    document.querySelectorAll('[data-close-sheets]').forEach((btn) => {
+      btn.addEventListener('click', closeMobileSheets);
     });
 
-    const rotateBtn = document.getElementById('toggle-rotate-btn');
-    rotateBtn.addEventListener('click', () => {
-      sceneManager.isAutoRotating = !sceneManager.isAutoRotating;
-      rotateBtn.classList.toggle('active', sceneManager.isAutoRotating);
-    });
-
-    const animBtn = document.getElementById('toggle-anim-btn');
-    animBtn.addEventListener('click', () => {
-      sceneManager.isAnimatingPhysiology = !sceneManager.isAnimatingPhysiology;
-      animBtn.classList.toggle('active', sceneManager.isAnimatingPhysiology);
-      animBtn.textContent = sceneManager.isAnimatingPhysiology ? 'Pulse: ON' : 'Pulse: OFF';
-    });
-
-    // Mobile drawer toggles
-    document.getElementById('mobile-layers-btn').addEventListener('click', () => {
-      document.getElementById('panel-left').classList.toggle('open');
-      document.getElementById('panel-right').classList.remove('open');
-    });
-
-    document.getElementById('mobile-info-btn').addEventListener('click', () => {
-      document.getElementById('panel-right').classList.toggle('open');
-      document.getElementById('panel-left').classList.remove('open');
-    });
+    // Update hint text on touch or compact mobile screens
+    const hintEl = document.querySelector('.viewport-hint');
+    function updateViewportHint() {
+      if (!hintEl) return;
+      const isCompact = window.innerWidth <= 880 || 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+      hintEl.textContent = isCompact
+        ? '1 finger rotate • Pinch zoom • Tap any organ'
+        : 'Drag to rotate • Scroll to zoom • Right-drag to pan • Click any organ to inspect';
+    }
+    updateViewportHint();
+    window.addEventListener('resize', updateViewportHint);
 
     // Keyboard shortcuts (R = reset camera, L = labels, Space = pause heartbeat/breathing)
     window.addEventListener('keydown', (e) => {
